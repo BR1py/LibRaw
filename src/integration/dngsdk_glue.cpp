@@ -395,8 +395,10 @@ int LibRaw::try_dngsdk()
 		for (int i = 15; i >= 0; i--)
 		{
 			const int index = i & 3;
-			filters = (filters << 2) |
-			          (mosaic->fCFAPattern[index >> 1][index & 1] & 3);
+			unsigned color = mosaic->fCFAPattern[index >> 1][index & 1] & 3;
+			// LibRaw needs separate green slots when packing Bayer pixels.
+			if (color == 1 && (index >> 1)) color = 3;
+			filters = (filters << 2) | color;
 		}
 		imgdata.idata.filters = filters;
 		/* rawdata.iparams is the public pre-processing snapshot used by
